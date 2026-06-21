@@ -119,3 +119,6 @@ load from CDN at runtime.
 - **Raycasting** on `bookGroup` children only — fast even with 100+ books
 - **Camera clamp** — prevents orbit from clipping through walls regardless of drag speed
 - **Slot interleaving** — books are distributed evenly across all four shelf units row-by-row, so even a modest catalog (20–30 books) makes the whole room look populated
+=======
+# library-system
+Java Console-Based Library Management System with OOP, File Handling, ArrayLists, Book Borrowing &amp; Member Management.
