@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Nocturne Athenaeum — 3D Library Management System</title>
+
+  <!-- Fonts: Fraunces (display/serif), Inter (body), JetBrains Mono (data/labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loading-screen">
+    <div class="loading-inner">
+      <div class="loading-mark">📖</div>
+      <h1>THE NOCTURNE ATHENAEUM</h1>
+      <p class="loading-sub">Lighting the lamps&hellip;</p>
+      <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ 3D SCENE ROOT ============ -->
+  <div id="scene-container"></div>
+  <div id="vignette"></div>
+
+  <!-- ============ TOP BAR ============ -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-glyph">◆</span>
+      <div class="brand-text">
+        <h1>The Nocturne Athenaeum</h1>
+        <span class="brand-sub">a library kept after hours</span>
+      </div>
+    </div>
+
+    <div class="stat-row" id="stat-row">
+      <div class="stat-pill">
+        <span class="stat-value" id="stat-total">0</span>
+        <span class="stat-label">volumes</span>
+      </div>
+      <div class="stat-pill stat-pill--available">
+        <span class="stat-value" id="stat-available">0</span>
+        <span class="stat-label">on shelf</span>
+      </div>
+      <div class="stat-pill stat-pill--borrowed">
+        <span class="stat-value" id="stat-borrowed">0</span>
+        <span class="stat-label">checked out</span>
+      </div>
+    </div>
+
+    <button id="panel-toggle" class="icon-btn" title="Toggle catalog panel" aria-label="Toggle catalog panel">
+      <span class="bars"><span></span><span></span><span></span></span>
+    </button>
+  </header>
+
+  <!-- ============ HOVER TOOLTIP ============ -->
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <!-- ============ SIDE PANEL ============ -->
+  <aside id="side-panel">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="catalog" role="tab">Catalog</button>
+      <button class="tab-btn" data-tab="add" role="tab">Add Book</button>
+      <button class="tab-btn" data-tab="desk" role="tab">My Desk</button>
+    </nav>
+
+    <!-- ---- CATALOG TAB ---- -->
+    <section class="tab-panel active" id="tab-catalog">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="search-input" placeholder="Search by title or author&hellip;" autocomplete="off" />
+        <button id="search-clear" class="search-clear hidden" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="filter-row">
+        <select id="category-filter">
+          <option value="">All categories</option>
+        </select>
+        <select id="status-filter">
+          <option value="">All statuses</option>
+          <option value="available">On shelf</option>
+          <option value="borrowed">Checked out</option>
+        </select>
+      </div>
+
+      <div class="list-meta">
+        <span id="list-count">0 books</span>
+      </div>
+
+      <div class="book-list" id="book-list">
+        <!-- book cards injected by script.js -->
+      </div>
+      <div class="empty-state hidden" id="catalog-empty">
+        <p>No volumes match your search.</p>
+      </div>
+    </section>
+
+    <!-- ---- ADD BOOK TAB ---- -->
+    <section class="tab-panel" id="tab-add">
+      <form id="add-book-form" autocomplete="off">
+        <h2 class="panel-heading">Accession a new volume</h2>
+
+        <label class="field">
+          <span class="field-label">Title <span class="req">*</span></span>
+          <input type="text" id="input-title" maxlength="80" placeholder="e.g. Dune" required />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Author <span class="req">*</span></span>
+          <input type="text" id="input-author" maxlength="60" placeholder="e.g. Frank Herbert" required />
+        </label>
+
+        <label class="field">
+          <span class="field-label">ISBN <span class="req">*</span></span>
+          <input type="text" id="input-isbn" maxlength="20" placeholder="e.g. 978-0-441-01359-3" required />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Category</span>
+          <select id="input-category">
+            <option>Fiction</option>
+            <option>Science Fiction</option>
+            <option>Fantasy</option>
+            <option>Mystery</option>
+            <option>History</option>
+            <option>Science</option>
+            <option>Biography</option>
+            <option>Poetry</option>
+          </select>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Spine color</span>
+            <input type="color" id="input-color" value="#5eead4" />
+          </label>
+          <label class="field checkbox-field">
+            <input type="checkbox" id="input-available" checked />
+            <span class="field-label">Shelve immediately</span>
+          </label>
+        </div>
+
+        <p class="form-hint" id="form-hint"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">+ Add to the Athenaeum</button>
+      </form>
+    </section>
+
+    <!-- ---- MY DESK TAB ---- -->
+    <section class="tab-panel" id="tab-desk">
+      <h2 class="panel-heading">Books on your desk</h2>
+      <p class="panel-sub">Volumes you've borrowed sit here until returned to the shelf.</p>
+      <div class="book-list" id="desk-list"></div>
+      <div class="empty-state" id="desk-empty">
+        <p>Your desk is empty. Borrow a book from the shelves to see it here.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ BOOK DETAIL MODAL ============ -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="book-modal" class="book-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      <div class="modal-spine" id="modal-spine"></div>
+      <div class="modal-body">
+        <span class="modal-category" id="modal-category">Fiction</span>
+        <h2 id="modal-title">Title</h2>
+        <p class="modal-author" id="modal-author">Author</p>
+
+        <dl class="modal-meta">
+          <div><dt>ISBN</dt><dd id="modal-isbn">—</dd></div>
+          <div><dt>Status</dt><dd id="modal-status"><span class="status-badge">—</span></dd></div>
+          <div><dt>Added</dt><dd id="modal-added">—</dd></div>
+        </dl>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="modal-action-btn">Borrow</button>
+          <button class="btn btn-ghost" id="modal-locate-btn">Locate on shelf</button>
+          <button class="btn btn-danger-ghost" id="modal-delete-btn">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div id="toast-container"></div>
+
+  <!-- ============ CONTROLS HINT ============ -->
+  <div id="controls-hint">
+    <span>🖱️ drag to orbit</span><span>⟲ scroll to zoom</span><span>📚 click a spine to inspect</span>
+  </div>
+
+  <!-- Three.js r128 — local vendor copy (works offline / file://) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
